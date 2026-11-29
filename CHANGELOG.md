@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Versions follow [semver
 
 ## [Unreleased]
 
+### Changed
+
+- `migrate.sh` removes the `launch.json` entries that opened the site through WordPress Studio or
+  LocalWP (attach-only entries at the old domain or port, or named after the app) and keeps a copy
+  in the backup; entries that run their own command are kept.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added

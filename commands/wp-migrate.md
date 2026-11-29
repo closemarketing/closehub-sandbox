@@ -43,14 +43,24 @@ For each chosen site, one at a time, in the foreground (5-minute timeout each):
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/migrate.sh" --site "<WP_ROOT>"
 ```
 
-- It prints `CLOSEHUB_SANDBOX_SITE`, `_NAME`, `_SOURCE_APP`, `_URL`, `_LAUNCH` and `_BACKUP`.
+- It prints `CLOSEHUB_SANDBOX_SITE`, `_NAME`, `_SOURCE_APP`, `_URL`, `_LAUNCH`, `_LAUNCH_REMOVED` and
+  `_BACKUP`.
+- **launch.json must end up without the old manager.** The script removes from the site's
+  `.claude/launch.json` (and, for Local, the one in the site folder above `app/public`) every entry
+  that attached to Studio or Local: no command of its own, and a URL at the old domain
+  (`*.wp.local`, `*.local`) or port, or a name such as `<site> (WordPress Studio)`. It keeps entries
+  that run their own command (asset watchers, etc.) and copies the original file to the backup.
+  `_LAUNCH_REMOVED` lists what went. Then check the file: if an entry still points at Studio or
+  Local (or at a URL that only they served), remove it too and tell the user. The only way to start
+  the site is now `closehub-sandbox-<name>`.
 - If one fails (port in use, Local site not running, unreadable wp-config.php), note the reason and
   go on with the rest. Never delete or edit the backup.
 - Don't start the servers of every migrated site: they would all compete for ports and memory.
 
 ## 4. Report
 
-A table: site, app, new URL, backup folder, result (migrated / failed and why). Then:
+A table: site, app, new URL, old launch.json entries removed, backup folder, result (migrated /
+failed and why). Then:
 
 - To work on a site, open Claude Code in its folder and start `closehub-sandbox-<name>` with
   `preview_start` (its `.claude/launch.json` is there), or run
@@ -58,5 +68,5 @@ A table: site, app, new URL, backup folder, result (migrated / failed and why). 
 - Failed Studio sites: stop them in Studio and run the command again. Failed Local sites: start them
   in Local and run it again.
 - To undo a migration: copy `wp-config.php` and the database back from the backup folder (for Local,
-  `database.sql` is a MySQL dump of the original database) and delete `.env`,
-  `.closehub-sandbox-bin/` and `closehub-sandbox-env.php`.
+  `database.sql` is a MySQL dump of the original database) and `launch.json` into `.claude/`, and
+  delete `.env`, `.closehub-sandbox-bin/` and `closehub-sandbox-env.php`.

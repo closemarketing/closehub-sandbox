@@ -76,6 +76,29 @@ MIGRATE() { env PATH="$STUBS:$PATH" bash "$SBX_REPO/scripts/migrate.sh" "$@"; }
 	grep -q '"closehub-sandbox-my-shop"' "$STUDIO_SITE/.claude/launch.json"
 }
 
+@test "launch.json: entries that attached to Studio go, entries with their own command stay" {
+	mkdir -p "$STUDIO_SITE/.claude"
+	cat >"$STUDIO_SITE/.claude/launch.json" <<'JSON'
+{"version":"0.0.1","configurations":[
+ {"name":"my-shop (WordPress Studio)","port":80,"url":"http://my-shop.wp.local/studio-auto-login"},
+ {"name":"old attach","port":8961,"url":"http://localhost:8961"},
+ {"name":"other site","port":9000,"url":"http://localhost:9000"},
+ {"name":"assets","runtimeExecutable":"npm","runtimeArgs":["run","watch"],"port":3000}
+]}
+JSON
+	run MIGRATE --site "$STUDIO_SITE"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"CLOSEHUB_SANDBOX_LAUNCH_REMOVED=my-shop (WordPress Studio),old attach"* ]]
+	f="$STUDIO_SITE/.claude/launch.json"
+	! grep -q 'WordPress Studio' "$f"
+	! grep -q '"old attach"' "$f"
+	grep -q '"other site"' "$f"
+	grep -q '"assets"' "$f"
+	grep -q '"closehub-sandbox-my-shop"' "$f"
+	backup="$(ls -d "$STUDIO_SITE"/.closehub-sandbox-backup-*)"
+	grep -q 'WordPress Studio' "$backup/launch.json"
+}
+
 @test "a migrated site is left alone and listed as migrated" {
 	MIGRATE --site "$STUDIO_SITE" >/dev/null 2>&1
 	: >"$WP_LOG"
