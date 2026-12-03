@@ -74,10 +74,10 @@ ARGS() { echo --site "$SITE" --manifest "$MANIFEST" --job 0123456789abcdef --tab
 	command -v php >/dev/null || skip "php not installed"
 	cp "$SBX_REPO/templates/wp-config-env.php" "$SITE/closehub-sandbox-env.php"
 	printf 'DISABLE_WP_CRON=true\n' >"$SITE/.env"
-	run php -r 'require $argv[1]; echo var_export(defined("DISABLE_WP_CRON") && DISABLE_WP_CRON, true);' "$SITE/closehub-sandbox-env.php"
+	run env XDEBUG_MODE=off php -r 'require $argv[1]; echo var_export(defined("DISABLE_WP_CRON") && DISABLE_WP_CRON, true);' "$SITE/closehub-sandbox-env.php"
 	[ "$output" = "true" ]
 	printf 'WP_DEBUG=true\n' >"$SITE/.env"
-	run php -r 'require $argv[1]; echo var_export(defined("DISABLE_WP_CRON"), true);' "$SITE/closehub-sandbox-env.php"
+	run env XDEBUG_MODE=off php -r 'require $argv[1]; echo var_export(defined("DISABLE_WP_CRON"), true);' "$SITE/closehub-sandbox-env.php"
 	[ "$output" = "false" ]
 }
 

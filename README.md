@@ -84,9 +84,11 @@ them **in place**:
 - Custom domains (`*.wp.local`, `*.local`) become `http://localhost:<port>`; Studio sites keep their
   port. Login becomes `admin` / `password`; other users are kept.
 - Each site gets its own `.claude/launch.json`: open Claude Code in the site folder to work on it.
+  Entries that opened the site through Studio or Local are removed (the original file is kept in
+  the backup); entries that run their own command stay.
 
-Studio and Local stop serving migrated sites. To undo, restore `wp-config.php` and the database from
-the backup folder and delete `.env`, `.closehub-sandbox-bin/` and `closehub-sandbox-env.php`.
+Studio and Local stop serving migrated sites. To undo, restore `wp-config.php`, the database and
+`launch.json` from the backup folder and delete `.env`, `.closehub-sandbox-bin/` and `closehub-sandbox-env.php`.
 
 ### Removing a sandbox
 

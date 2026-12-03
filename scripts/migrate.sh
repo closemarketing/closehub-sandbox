@@ -13,7 +13,8 @@
 # into SQLite. In both cases:
 #   - wp-config.php and the database are backed up first to <wp_root>/.closehub-sandbox-backup-<time>/
 #   - the site URLs become http://localhost:<port> (Studio keeps its port), login admin / password
-#   - .env, serve.sh and a closehub-sandbox entry in <wp_root>/.claude/launch.json are written
+#   - .env, serve.sh and a closehub-sandbox entry in <wp_root>/.claude/launch.json are written; the
+#     launch.json entries that pointed at Studio/Local are removed (copy of the file in the backup)
 # The Studio/Local apps are not touched; serving the site from them afterwards is not supported.
 #
 # Registries: CLOSEHUB_SANDBOX_STUDIO_CONFIG and CLOSEHUB_SANDBOX_LOCAL_CONFIG (comma-separated
@@ -78,10 +79,11 @@ fi
 SOURCE=""
 REG_NAME=""
 REG_PORT=""
+REG_DOMAIN=""
 MYSQL_PORT=""
-while IFS="$SEP" read -r source name root port _domain mysql; do
+while IFS="$SEP" read -r source name root port domain mysql; do
 	if [ "$root" = "$ROOT" ]; then
-		SOURCE="$source" REG_NAME="$name" REG_PORT="$port" MYSQL_PORT="$mysql"
+		SOURCE="$source" REG_NAME="$name" REG_PORT="$port" REG_DOMAIN="$domain" MYSQL_PORT="$mysql"
 		break
 	fi
 done < <(registry)
@@ -247,6 +249,52 @@ fi
 wp --path="$ROOT" rewrite flush --quiet >&2 2>/dev/null || wpcli rewrite flush --quiet >&2 || true
 
 # 6. launch.json in the site itself: open Claude there and preview_start the entry.
+# First drop the entries that attached to the old app's server (no command, a url at the Studio or
+# Local domain/port, or named after the app): they would open a site nobody serves any more.
+# Entries that run a command of their own (npm watch, etc.) are kept.
+drop_legacy_launch() {
+	local file="$1" copy="$2"
+	[ -f "$file" ] || return 0
+	cp -p "$file" "$copy"
+	# shellcheck disable=SC2016 # PHP code, not shell
+	php -r '
+	[, $file, $port, $hosts] = $argv;
+	$data = json_decode(file_get_contents($file), true);
+	if (!is_array($data) || !is_array($data["configurations"] ?? null)) { exit(0); }
+	$hosts = array_filter(array_map("strtolower", explode(",", $hosts)));
+	$removed = [];
+	$keep = [];
+	foreach ($data["configurations"] as $c) {
+		$name = (string) ($c["name"] ?? "");
+		$url = (string) ($c["url"] ?? "");
+		$host = strtolower((string) parse_url($url, PHP_URL_HOST));
+		$legacy = !str_starts_with($name, "closehub-sandbox-") && empty($c["runtimeExecutable"]) && (
+			preg_match("/\b(wordpress studio|studio|local|localwp)\b/i", $name)
+			|| in_array($host, $hosts, true)
+			|| preg_match("/\\.(wp\\.)?local$/", $host)
+			|| (in_array($host, ["localhost", "127.0.0.1"], true) && (string) (parse_url($url, PHP_URL_PORT) ?? "") === $port)
+			|| ($url === "" && (string) ($c["port"] ?? "") === $port)
+		);
+		if ($legacy) { $removed[] = $name; } else { $keep[] = $c; }
+	}
+	if (!$removed) { exit(0); }
+	$data["configurations"] = $keep;
+	file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+	echo implode(",", $removed);
+	' "$file" "$PORT" "$3"
+}
+LEGACY_HOSTS="$REG_DOMAIN"
+while IFS= read -r old; do
+	[ -n "$old" ] && LEGACY_HOSTS="$LEGACY_HOSTS,$(printf '%s' "$old" | sed -E 's#^[a-z]*:?//##; s#[:/].*$##')"
+done <<<"$OLD_URLS"
+LAUNCH_REMOVED="$(drop_legacy_launch "$ROOT/.claude/launch.json" "$BACKUP/launch.json" "$LEGACY_HOSTS")"
+if [ "$SOURCE" = local ] && [ "$(basename "$ROOT")" = public ]; then
+	# Local's site folder (two levels up from app/public) is where Claude is usually opened.
+	LOCAL_DIR="$(dirname "$(dirname "$ROOT")")"
+	extra="$(drop_legacy_launch "$LOCAL_DIR/.claude/launch.json" "$BACKUP/launch.site-folder.json" "$LEGACY_HOSTS")"
+	[ -z "$extra" ] || LAUNCH_REMOVED="${LAUNCH_REMOVED:+$LAUNCH_REMOVED,}$extra"
+fi
+[ -z "$LAUNCH_REMOVED" ] || sbx_info "removed old launch.json entries: $LAUNCH_REMOVED"
 LAUNCH_NAME="$(bash "$SBX_ROOT/scripts/launch.sh" --project "$ROOT" --site "$ROOT")"
 
 sbx_info "migrated '$NAME' ($SOURCE) at $ROOT"
@@ -256,4 +304,5 @@ printf 'CLOSEHUB_SANDBOX_SOURCE_APP=%s\n' "$SOURCE"
 printf 'CLOSEHUB_SANDBOX_PORT=%s\n' "$PORT"
 printf 'CLOSEHUB_SANDBOX_URL=%s\n' "$URL"
 printf 'CLOSEHUB_SANDBOX_LAUNCH=%s\n' "$LAUNCH_NAME"
+printf 'CLOSEHUB_SANDBOX_LAUNCH_REMOVED=%s\n' "$LAUNCH_REMOVED"
 printf 'CLOSEHUB_SANDBOX_BACKUP=%s\n' "$BACKUP"
