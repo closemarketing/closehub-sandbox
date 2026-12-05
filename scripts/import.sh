@@ -18,7 +18,7 @@
 #
 # Steps: download chunks (resumable) → set table prefix → import through the SQLite driver →
 # replace production URLs → same plugins/theme from WordPress.org → safety (no email, no outgoing
-# HTTP, no WP-Cron) → admin / password login. The dump is deleted afterwards unless --keep-dump.
+# HTTP, no WP-Cron) → admin / admin login. The dump is deleted afterwards unless --keep-dump.
 # Prints KEY=value lines (CLOSEHUB_SANDBOX_SOURCE, CLOSEHUB_SANDBOX_PENDING_PLUGINS, ...).
 set -euo pipefail
 

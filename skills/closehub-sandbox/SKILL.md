@@ -24,7 +24,7 @@ Follow the `/closehub-sandbox:wp-local` command (`${CLAUDE_PLUGIN_ROOT}/commands
   language in the same question round, and write `<site>/AGENTS.md` from `templates/site-AGENTS.md`.
 - In the same question round, ask which plugin/theme repositories to download and where each goes
   (`wp-content/plugins|themes/<slug>`); clone them with `scripts/repos.sh`, as real checkouts.
-- Login is always `admin` / `password` (overridable with `CLOSEHUB_SANDBOX_ADMIN_USER` / `CLOSEHUB_SANDBOX_ADMIN_PASSWORD`).
+- Login is always `admin` / `admin` (overridable with `CLOSEHUB_SANDBOX_ADMIN_USER` / `CLOSEHUB_SANDBOX_ADMIN_PASSWORD`).
 
 ## Day-to-day operations
 
@@ -57,5 +57,5 @@ Follow the `/closehub-sandbox:wp-local` command (`${CLAUDE_PLUGIN_ROOT}/commands
 - Sandboxes are local-only (`WP_ENVIRONMENT_TYPE=local`). Never configure them with production
   API keys or point integrations (ERP, CRM, payments) at real accounts.
 - The router blocks dotfiles (`.env`, `.ht.sqlite`), so the config and the database are not served.
-- The fixed `admin` / `password` login is safe only because the server binds to `127.0.0.1`.
+- The fixed `admin` / `admin` login is safe only because the server binds to `127.0.0.1`.
   Never bind a sandbox to `0.0.0.0` or expose it through a tunnel.

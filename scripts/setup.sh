@@ -9,7 +9,7 @@
 # .claude, .git*, AGENTS.md, CLAUDE.md, README.md, .DS_Store allowed) and, for a plugin/theme
 # project, outside the project (the project is symlinked into the site).
 # Prints KEY=value lines on stdout (CLOSEHUB_SANDBOX_SITE, CLOSEHUB_SANDBOX_URL, ...) for the caller.
-# Admin login is always admin / password (override with CLOSEHUB_SANDBOX_ADMIN_USER / CLOSEHUB_SANDBOX_ADMIN_PASSWORD).
+# Admin login is always admin / admin (override with CLOSEHUB_SANDBOX_ADMIN_USER / CLOSEHUB_SANDBOX_ADMIN_PASSWORD).
 # Acceptable only because the server binds to 127.0.0.1: never expose a sandbox on the network.
 set -euo pipefail
 
@@ -139,7 +139,7 @@ cp "$SBX_ROOT/scripts/serve.sh" "$SBX_ROOT/scripts/lib.sh" "$SBX_ROOT/scripts/ro
 chmod +x "$SITE/.closehub-sandbox-bin/serve.sh"
 
 ADMIN_USER="${CLOSEHUB_SANDBOX_ADMIN_USER:-admin}"
-ADMIN_PASSWORD="${CLOSEHUB_SANDBOX_ADMIN_PASSWORD:-password}"
+ADMIN_PASSWORD="${CLOSEHUB_SANDBOX_ADMIN_PASSWORD:-admin}"
 TMP_ENV="$SITE/.env.partial"
 rm -f "$TMP_ENV"
 sbx_env_set "$TMP_ENV" CLOSEHUB_SANDBOX_NAME "$NAME"
