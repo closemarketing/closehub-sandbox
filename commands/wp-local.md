@@ -224,6 +224,6 @@ Tell the user, briefly:
 - Repositories cloned into the site (`CLOSEHUB_SANDBOX_REPOS`) with their folders, any build step
   left (`CLOSEHUB_SANDBOX_REPOS_TODO`), and that changes there are committed and pushed from those
   folders.
-- **Login:** `admin` / `password` (or the `CLOSEHUB_SANDBOX_ADMIN_USER` / `CLOSEHUB_SANDBOX_ADMIN_PASSWORD`
+- **Login:** `admin` / `admin` (or the `CLOSEHUB_SANDBOX_ADMIN_USER` / `CLOSEHUB_SANDBOX_ADMIN_PASSWORD`
   values the script printed, if the user overrode them).
 - Any activation warning from the script (e.g. missing `composer install` or build step).

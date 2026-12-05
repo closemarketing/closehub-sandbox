@@ -64,7 +64,7 @@ Options:
 6. Adds a `closehub-sandbox-<name>` entry to `.claude/launch.json` (other entries are kept) and starts it
    with `preview_start`.
 
-Log in to `/wp-admin/` with **`admin` / `password`**. Override with the `CLOSEHUB_SANDBOX_ADMIN_USER` and
+Log in to `/wp-admin/` with **`admin` / `admin`**. Override with the `CLOSEHUB_SANDBOX_ADMIN_USER` and
 `CLOSEHUB_SANDBOX_ADMIN_PASSWORD` environment variables before creating the site. The server only listens on
 `127.0.0.1`, which is what makes a fixed login acceptable: don't expose a sandbox on the network.
 
@@ -82,7 +82,7 @@ them **in place**:
 - Local sites use MySQL: start them in Local, and their database is dumped (PHP `mysqli`, no
   `mysqldump` needed) and imported into SQLite.
 - Custom domains (`*.wp.local`, `*.local`) become `http://localhost:<port>`; Studio sites keep their
-  port. Login becomes `admin` / `password`; other users are kept.
+  port. Login becomes `admin` / `admin`; other users are kept.
 - Each site gets its own `.claude/launch.json`: open Claude Code in the site folder to work on it.
   Entries that opened the site through Studio or Local are removed (the original file is kept in
   the backup); entries that run their own command stay.

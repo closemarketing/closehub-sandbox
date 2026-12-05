@@ -30,7 +30,7 @@ confirm. Ask in one AskUserQuestion call, in the user's language:
     backed up to `<site>/.closehub-sandbox-backup-<time>/`.
   - The site moves to `http://localhost:<port>` (Studio keeps its port; custom domains like
     `*.wp.local` or Local's `*.local` are replaced in the database). Studio or Local stop serving it.
-  - Login becomes `admin` / `password`; other users are kept.
+  - Login becomes `admin` / `admin`; other users are kept.
 - Requirements: **Studio** sites must be **stopped** in Studio (the script refuses if the port is in
   use). **Local** sites must be **started** in Local, because their MySQL database is only reachable
   then.
