@@ -26,7 +26,7 @@ Generic and public: it must work for any WordPress developer, not only CLOSE.
 - **Migration (`/wp-migrate`):** WordPress Studio and LocalWP sites are converted in place after
   backing up `wp-config.php` and the database. Studio (already SQLite) gets the sandbox config;
   Local (MySQL) is dumped while running in Local and imported into SQLite. URLs move to
-  `localhost:<port>` and the login to `admin` / `password`. Registries: `~/.studio/cli.json` (and the
+  `localhost:<port>` and the login to `admin` / `admin`. Registries: `~/.studio/cli.json` (and the
   older `appdata-v1.json`), Local's `sites.json` on macOS and Linux; overridable with
   `CLOSEHUB_SANDBOX_STUDIO_CONFIG` / `CLOSEHUB_SANDBOX_LOCAL_CONFIG`. Never delete a backup.
 - **Production-only plugins** (cache, security/anti-spam, SMTP, CDN, backups, management agents)
@@ -139,7 +139,7 @@ and activated. `--type` always wins over detection.
   portable wrapper, no associative arrays, no `readarray`.
 - **No network or global state in tests:** tests stub `wp`, `php` and `npx` via `PATH`.
 - **Never** commit secrets, `.env` or client data.
-- **Admin login is always `admin` / `password`** (overridable with `CLOSEHUB_SANDBOX_ADMIN_USER` /
+- **Admin login is always `admin` / `admin`** (overridable with `CLOSEHUB_SANDBOX_ADMIN_USER` /
   `CLOSEHUB_SANDBOX_ADMIN_PASSWORD`). This is deliberate for local development and safe only because the
   server binds to `127.0.0.1`. Never bind to `0.0.0.0` or add tunnelling/sharing features.
 - The plugin must never write outside the user's project, except caches managed by WP-CLI/npm.

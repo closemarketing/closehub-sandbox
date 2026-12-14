@@ -66,14 +66,14 @@ SETUP() { bash "$SBX_REPO/scripts/setup.sh" "$@"; }
 	grep -q '^CLOSEHUB_SANDBOX_TYPE=none$' "$CLOSEHUB_SANDBOX_HOME/project/.env"
 }
 
-@test "admin login defaults to admin / password" {
+@test "admin login defaults to admin / admin" {
 	stubs="$(stub_cmd npx 'exit 0')"
 	PATH="$stubs:$(minimal_path)" run SETUP --project "$PROJECT" --backend playground --port 9125
 	[ "$status" -eq 0 ]
 	grep -q '^CLOSEHUB_SANDBOX_ADMIN_USER=admin$' "$CLOSEHUB_SANDBOX_HOME/project/.env"
-	grep -q '^CLOSEHUB_SANDBOX_ADMIN_PASSWORD=password$' "$CLOSEHUB_SANDBOX_HOME/project/.env"
+	grep -q '^CLOSEHUB_SANDBOX_ADMIN_PASSWORD=admin$' "$CLOSEHUB_SANDBOX_HOME/project/.env"
 	[[ "$output" == *"CLOSEHUB_SANDBOX_ADMIN_USER=admin"* ]]
-	[[ "$output" == *"CLOSEHUB_SANDBOX_ADMIN_PASSWORD=password"* ]]
+	[[ "$output" == *"CLOSEHUB_SANDBOX_ADMIN_PASSWORD=admin"* ]]
 }
 
 @test "admin login can be overridden from the environment" {

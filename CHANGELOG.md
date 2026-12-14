@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Versions follow [semver
 
 ### Changed
 
+- The default admin login is now `admin` / `admin` (was `admin` / `password`). Sites created before
+  keep the password stored in their `.env`; `CLOSEHUB_SANDBOX_ADMIN_PASSWORD` still overrides it.
 - `migrate.sh` removes the `launch.json` entries that opened the site through WordPress Studio or
   LocalWP (attach-only entries at the old domain or port, or named after the app) and keeps a copy
   in the backup; entries that run their own command are kept.

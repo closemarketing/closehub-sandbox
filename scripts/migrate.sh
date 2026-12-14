@@ -12,7 +12,7 @@
 # site must be started in Local while migrating; its database is dumped (PHP mysqli) and imported
 # into SQLite. In both cases:
 #   - wp-config.php and the database are backed up first to <wp_root>/.closehub-sandbox-backup-<time>/
-#   - the site URLs become http://localhost:<port> (Studio keeps its port), login admin / password
+#   - the site URLs become http://localhost:<port> (Studio keeps its port), login admin / admin
 #   - .env, serve.sh and a closehub-sandbox entry in <wp_root>/.claude/launch.json are written; the
 #     launch.json entries that pointed at Studio/Local are removed (copy of the file in the backup)
 # The Studio/Local apps are not touched; serving the site from them afterwards is not supported.
@@ -174,7 +174,7 @@ sbx_env_set "$ENV_FILE" WP_SITEURL "$URL"
 sbx_env_set "$ENV_FILE" WP_ENVIRONMENT_TYPE local
 sbx_env_set "$ENV_FILE" WP_DEBUG true
 sbx_env_set "$ENV_FILE" CLOSEHUB_SANDBOX_ADMIN_USER "${CLOSEHUB_SANDBOX_ADMIN_USER:-admin}"
-sbx_env_set "$ENV_FILE" CLOSEHUB_SANDBOX_ADMIN_PASSWORD "${CLOSEHUB_SANDBOX_ADMIN_PASSWORD:-password}"
+sbx_env_set "$ENV_FILE" CLOSEHUB_SANDBOX_ADMIN_PASSWORD "${CLOSEHUB_SANDBOX_ADMIN_PASSWORD:-admin}"
 sbx_env_set "$ENV_FILE" CLOSEHUB_SANDBOX_MIGRATED_FROM "$SOURCE"
 
 cp "$SBX_ROOT/templates/wp-config-env.php" "$ROOT/closehub-sandbox-env.php"
@@ -206,7 +206,7 @@ fi
 if [ "$SOURCE" = local ]; then
 	sbx_info "importing into SQLite"
 	wpcli config set table_prefix wp_ --quiet >&2
-	wpcli core install --url="$URL" --title="$NAME" --admin_user=admin --admin_password=password \
+	wpcli core install --url="$URL" --title="$NAME" --admin_user=admin --admin_password=admin \
 		--admin_email=admin@example.test --skip-email --quiet >&2 || true
 	wpcli eval-file "$SBX_ROOT/scripts/import-sql.php" "$BACKUP/database.sql" >&2 ||
 		sbx_die "import failed; the original wp-config.php and dump are in $BACKUP"
