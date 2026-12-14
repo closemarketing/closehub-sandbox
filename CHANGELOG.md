@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Versions follow [semver
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
 ### Changed
 
 - The default admin login is now `admin` / `admin` (was `admin` / `password`). Sites created before
